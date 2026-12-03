@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/auth_provider.dart';
+import '../utils/error_messages.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -53,8 +54,9 @@ class _SignInScreenState extends State<SignInScreen> {
 
     if (!mounted) return;
     if (auth.error != null) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(auth.error!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(errorMessage(context, auth.error!))),
+      );
     } else if (auth.isSignedIn) {
       // go() replaces the stack, so Back cannot return to this screen.
       context.go('/feed');
