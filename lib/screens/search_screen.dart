@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../models/recipe.dart';
 import '../providers/recipe_provider.dart';
+import '../services/app_exception.dart';
+import '../utils/error_messages.dart';
 import '../widgets/recipe_card.dart';
 
 class SearchScreen extends StatefulWidget {
@@ -91,10 +93,7 @@ class _SearchScreenState extends State<SearchScreen> {
     // Same message and retry button as the Discover feed, instead of
     // "No results" when the recipes could not be loaded.
     if (provider.status == LoadStatus.error) {
-      final message = (provider.error ?? 'Something went wrong').replaceFirst(
-        'Exception: ',
-        '',
-      );
+      final message = errorMessage(context, provider.error ?? AppError.unknown);
       return Padding(
         padding: const EdgeInsets.all(24),
         child: Column(

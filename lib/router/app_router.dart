@@ -7,20 +7,28 @@ import '../screens/profile_screen.dart';
 import '../screens/recipe_details_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/sign_in_screen.dart';
+import '../screens/splash_screen.dart';
 import '../widgets/main_shell.dart';
 
 GoRouter createRouter(AuthProvider auth) {
   return GoRouter(
-    initialLocation: '/sign-in',
+    initialLocation: '/splash',
     // Run redirect again every time AuthProvider calls notifyListeners().
     refreshListenable: auth,
     redirect: (context, state) {
-      final onSignIn = state.matchedLocation == '/sign-in';
-      if (!auth.isSignedIn && !onSignIn) return '/sign-in';
-      if (auth.isSignedIn && onSignIn) return '/feed';
+      final location = state.matchedLocation;
+      // Wait on the splash screen until we know if a session was saved.
+      if (!auth.isInitialized) return location == '/splash' ? null : '/splash';
+      final onSignIn = location == '/sign-in';
+      if (!auth.isSignedIn) return onSignIn ? null : '/sign-in';
+      if (onSignIn || location == '/splash') return '/feed';
       return null; // no redirect
     },
     routes: [
+      GoRoute(
+        path: '/splash',
+        builder: (context, state) => const SplashScreen(),
+      ),
       GoRoute(
         path: '/sign-in',
         builder: (context, state) => const SignInScreen(),

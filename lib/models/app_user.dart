@@ -27,17 +27,10 @@ class AppUser {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'name': name,
-      'createdAt': Timestamp.fromDate(createdAt),
-    };
+    return {'name': name, 'createdAt': Timestamp.fromDate(createdAt)};
   }
 
   AppUser copyWith({String? name}) {
-    return AppUser(
-      id: id,
-      name: name ?? this.name,
-      createdAt: createdAt,
-    );
+    return AppUser(id: id, name: name ?? this.name, createdAt: createdAt);
   }
 }

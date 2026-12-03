@@ -14,9 +14,6 @@ class RecipeStep {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'text': text,
-      'photoUrl': photoUrl,
-    };
+    return {'text': text, 'photoUrl': photoUrl};
   }
 }

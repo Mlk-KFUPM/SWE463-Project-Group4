@@ -52,10 +52,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Text(
-            recipe.title,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
+          Text(recipe.title, style: Theme.of(context).textTheme.headlineSmall),
           const SizedBox(height: 4),
           Text('By ${recipe.authorName}'),
           const SizedBox(height: 12),
