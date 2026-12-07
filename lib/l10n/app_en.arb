@@ -1,0 +1,51 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Sufrah",
+  "tryAgain": "Try again",
+  "cancel": "Cancel",
+  "navDiscover": "Discover",
+  "navSearch": "Search",
+  "navCreate": "Create",
+  "navProfile": "Profile",
+  "categoryMainDish": "Main dish",
+  "categoryAppetiser": "Appetiser",
+  "categoryDessert": "Dessert",
+  "categoryDrink": "Drink",
+  "difficultyEasy": "Easy",
+  "difficultyMedium": "Medium",
+  "difficultyHard": "Hard",
+
+  "authSignIn": "Sign in",
+  "authSignUp": "Sign up",
+  "authName": "Name",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authNameRequired": "Name is required",
+  "authEmailRequired": "Email is required",
+  "authEmailInvalid": "Enter a valid email",
+  "authPasswordRequired": "Password is required",
+  "authPasswordTooShort": "Password must be at least 6 characters",
+  "authHaveAccount": "Already have an account? Sign in",
+  "authNoAccount": "No account? Sign up",
+
+  "feedTitle": "Discover",
+
+  "searchTitle": "Search",
+
+  "detailsTitle": "Recipe details",
+
+  "createTitle": "Create recipe",
+
+  "profileTitle": "Profile",
+
+  "errorNetwork": "No internet connection. Check your connection and try again.",
+  "errorPermissionDenied": "You do not have permission to do that.",
+  "errorWrongCredentials": "Wrong email or password.",
+  "errorEmailInUse": "An account with this email already exists.",
+  "errorWeakPassword": "This password is too weak. Use at least 6 characters.",
+  "errorTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "errorUnknown": "Something went wrong. Please try again."
+}
