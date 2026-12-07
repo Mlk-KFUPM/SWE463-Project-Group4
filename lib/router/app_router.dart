@@ -38,6 +38,13 @@ GoRouter createRouter(AuthProvider auth) {
         builder: (context, state) =>
             RecipeDetailsScreen(recipeId: state.pathParameters['id']!),
       ),
+      // Another user's profile. Above the shell, so it opens full screen
+      // with a back arrow, like the recipe details.
+      GoRoute(
+        path: '/user/:id',
+        builder: (context, state) =>
+            ProfileScreen(userId: state.pathParameters['id']!),
+      ),
       // The four tabs that share the bottom navigation bar.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
