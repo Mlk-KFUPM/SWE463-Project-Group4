@@ -49,10 +49,9 @@
     }
   },
   "createRecipeTitle": "Title",
-  "createAddCover": "Add cover photo",
-  "createAddPhoto": "Add photo",
-  "createRemovePhoto": "Remove photo",
-  "createPhotoFailed": "Could not open your photos. Check that Sufrah may use them.",
+  "createCoverLink": "Cover photo link (optional)",
+  "createPhotoLink": "Photo link (optional)",
+  "createBadLink": "Enter a full link starting with https://",
   "createCategory": "Category",
   "createDifficulty": "Difficulty",
   "createPrepTime": "Prep time (min)",

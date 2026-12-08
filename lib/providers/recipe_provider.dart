@@ -1,22 +1,17 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/recipe.dart';
-import '../models/recipe_step.dart';
 import '../services/app_exception.dart';
 import '../services/recipe_service.dart';
-import '../services/storage_service.dart';
 
 enum LoadStatus { loading, loaded, empty, error }
 
 /// Shared recipe state used by S2 to S6: the recipe list and the signed-in
 /// user's saved and liked recipe ids.
 class RecipeProvider extends ChangeNotifier {
-  /// [storage] is only given by the tests; the app uses Firebase Storage.
-  RecipeProvider(this._service, {StorageService? storage})
-    : _storage = storage ?? FirebaseStorageService();
+  RecipeProvider(this._service);
 
   final RecipeService _service;
-  final StorageService _storage;
 
   List<Recipe> recipes = [];
   LoadStatus status = LoadStatus.loading;
@@ -84,51 +79,6 @@ class RecipeProvider extends ChangeNotifier {
     recipes = [saved, ...recipes];
     status = LoadStatus.loaded;
     notifyListeners();
-  }
-
-  /// Publishes a recipe from S5. [draft] already has its id (newRecipeId),
-  /// so the photos are stored under it. [stepPhotos] maps a step's index to
-  /// its photo. The photos are uploaded first and the recipe is saved last,
-  /// so nothing is published until every photo is uploaded. Throws an
-  /// AppException if any part fails.
-  Future<Recipe> publishRecipe(
-    Recipe draft, {
-    Uint8List? cover,
-    Map<int, Uint8List> stepPhotos = const {},
-  }) async {
-    // Fixed file names, so trying again replaces the same files.
-    String? coverUrl;
-    if (cover != null) {
-      coverUrl = await _storage.uploadRecipePhoto(draft.id, 'cover.jpg', cover);
-    }
-    final steps = <RecipeStep>[];
-    for (var i = 0; i < draft.steps.length; i++) {
-      final photo = stepPhotos[i];
-      steps.add(
-        RecipeStep(
-          text: draft.steps[i].text,
-          photoUrl: photo == null
-              ? null
-              : await _storage.uploadRecipePhoto(draft.id, 'step$i.jpg', photo),
-        ),
-      );
-    }
-    final recipe = Recipe(
-      id: draft.id,
-      authorId: draft.authorId,
-      authorName: draft.authorName,
-      title: draft.title,
-      category: draft.category,
-      prepTimeMinutes: draft.prepTimeMinutes,
-      servings: draft.servings,
-      difficulty: draft.difficulty,
-      coverImageUrl: coverUrl,
-      ingredients: draft.ingredients,
-      steps: steps,
-      createdAt: draft.createdAt,
-    );
-    await addRecipe(recipe);
-    return recipe;
   }
 
   Recipe? findById(String id) {

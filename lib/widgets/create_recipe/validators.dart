@@ -26,3 +26,17 @@ String? positiveWholeNumber(BuildContext context, String? value) {
   }
   return positiveNumber(context, value);
 }
+
+/// Photos are optional links, so an empty field is fine. Anything typed must
+/// be a full http or https address.
+String? optionalImageLink(BuildContext context, String? value) {
+  final text = value?.trim() ?? '';
+  if (text.isEmpty) return null;
+  final uri = Uri.tryParse(text);
+  if (uri == null ||
+      !(uri.scheme == 'http' || uri.scheme == 'https') ||
+      uri.host.isEmpty) {
+    return AppLocalizations.of(context).createBadLink;
+  }
+  return null;
+}

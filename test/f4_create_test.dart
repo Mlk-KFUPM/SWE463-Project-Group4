@@ -1,21 +1,12 @@
-// F4 create and publish a recipe (S5): three steps, preview, publish, and
-// RecipeProvider.publishRecipe with photos.
+// F4 create and publish a recipe (S5): three steps, preview, publish.
 // Run with: flutter test
-
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:sufrah/models/ingredient.dart';
 import 'package:sufrah/models/recipe.dart';
-import 'package:sufrah/models/recipe_step.dart';
-import 'package:sufrah/providers/recipe_provider.dart';
-import 'package:sufrah/services/app_exception.dart';
 import 'package:sufrah/widgets/recipe_card.dart';
 
-import 'fakes/fake_recipe_service.dart';
-import 'fakes/fake_storage_service.dart';
 import 'helpers/test_app.dart';
 
 Future<TestApp> openCreate(WidgetTester tester) async {
@@ -177,6 +168,42 @@ void main() {
     expect(typed(tester, 'Title'), isEmpty);
   });
 
+  testWidgets('F4 photo links are checked, previewed and saved', (
+    tester,
+  ) async {
+    const cover = 'https://example.com/tea.jpg';
+    const stepPhoto = 'https://example.com/boil.jpg';
+    await openCreate(tester);
+    await fillBasicInfo(tester);
+
+    await tester.enterText(field('Cover photo link (optional)'), 'tea.jpg');
+    await press(tester, 'Next');
+    expect(
+      find.text('Enter a full link starting with https://'),
+      findsOneWidget,
+    );
+    expect(find.text('Step 1 of 3 · Basic information'), findsOneWidget);
+
+    await tester.enterText(field('Cover photo link (optional)'), cover);
+    await press(tester, 'Next');
+    await fillIngredient(tester);
+    await press(tester, 'Next');
+    await tester.enterText(field('Instructions'), 'Boil water with mint.');
+    await tester.enterText(field('Photo link (optional)'), stepPhoto);
+    await press(tester, 'Preview');
+    expect(find.byType(Image), findsNWidgets(2));
+
+    await press(tester, 'Publish');
+    await tester.tap(tab('Discover'));
+    await tester.pumpAndSettle();
+    final saved = tester
+        .widgetList<RecipeCard>(find.byType(RecipeCard))
+        .first
+        .recipe;
+    expect(saved.coverImageUrl, cover);
+    expect(saved.steps.single.photoUrl, stepPhoto);
+  });
+
   testWidgets('F4 a failing publish keeps the form and shows the message', (
     tester,
   ) async {
@@ -203,76 +230,5 @@ void main() {
     await tester.tap(tab('Discover'));
     await tester.pumpAndSettle();
     expect(find.byType(RecipeCard), findsNWidgets(3));
-  });
-
-  group('publishRecipe', () {
-    late FakeStorageService storage;
-    late RecipeProvider provider;
-    final photo = Uint8List.fromList([1, 2, 3]);
-
-    setUp(() async {
-      storage = FakeStorageService();
-      provider = RecipeProvider(
-        FakeRecipeService(delay: Duration.zero),
-        storage: storage,
-      );
-      await provider.setUser('u1');
-    });
-
-    Recipe draft() => Recipe(
-      id: provider.newRecipeId(),
-      authorId: 'u1',
-      authorName: 'Test User',
-      title: 'Mint Tea',
-      category: RecipeCategory.drink,
-      prepTimeMinutes: 10,
-      servings: 2,
-      difficulty: Difficulty.easy,
-      ingredients: const [Ingredient(quantity: 3, unit: 'cups', name: 'Water')],
-      steps: const [
-        RecipeStep(text: 'Boil the water.'),
-        RecipeStep(text: 'Add the mint.'),
-      ],
-      createdAt: DateTime(2026, 12, 8),
-    );
-
-    test(
-      'uploads the photos under the recipe id, then saves the links',
-      () async {
-        final recipe = draft();
-        final published = await provider.publishRecipe(
-          recipe,
-          cover: photo,
-          stepPhotos: {1: photo},
-        );
-
-        expect(storage.uploaded, [
-          'recipes/${recipe.id}/cover.jpg',
-          'recipes/${recipe.id}/step1.jpg',
-        ]);
-        expect(
-          published.coverImageUrl,
-          'https://photos.test/recipes/${recipe.id}/cover.jpg',
-        );
-        expect(published.steps[0].photoUrl, isNull);
-        expect(
-          published.steps[1].photoUrl,
-          'https://photos.test/recipes/${recipe.id}/step1.jpg',
-        );
-        expect(provider.recipes.first.id, recipe.id);
-        expect(provider.recipes.first.coverImageUrl, published.coverImageUrl);
-      },
-    );
-
-    test('saves nothing when a photo upload fails', () async {
-      storage.simulateError = true;
-      await expectLater(
-        provider.publishRecipe(draft(), cover: photo),
-        throwsA(
-          isA<AppException>().having((e) => e.error, 'error', AppError.network),
-        ),
-      );
-      expect(provider.recipes.map((r) => r.title), isNot(contains('Mint Tea')));
-    });
   });
 }

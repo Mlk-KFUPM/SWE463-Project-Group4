@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -8,35 +6,36 @@ import '../../models/recipe.dart';
 
 /// S5 preview: a read-only view of the recipe before it is published.
 class RecipePreview extends StatelessWidget {
-  const RecipePreview({
-    super.key,
-    required this.recipe,
-    required this.cover,
-    required this.stepPhotos,
-  });
+  const RecipePreview({super.key, required this.recipe});
 
   final Recipe recipe;
-
-  /// The picked photos. They are uploaded only when the user taps Publish,
-  /// so the preview shows them from memory.
-  final Uint8List? cover;
-  final List<Uint8List?> stepPhotos;
-
-  Widget _photo(Uint8List bytes) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: AspectRatio(
-        aspectRatio: 16 / 9,
-        child: Image.memory(bytes, fit: BoxFit.cover),
-      ),
-    );
-  }
 
   // Shows 3.0 as "3" and 0.5 as "0.5".
   String _quantity(double value) {
     return value == value.roundToDouble()
         ? value.toInt().toString()
         : value.toString();
+  }
+
+  // A broken link shows an icon instead of an error.
+  Widget _photo(BuildContext context, String link) {
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(top: 8, bottom: 8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: Image.network(
+            link,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stack) => ColoredBox(
+              color: Theme.of(context).colorScheme.surfaceContainerHighest,
+              child: const Icon(Icons.broken_image_outlined),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -46,7 +45,8 @@ class RecipePreview extends StatelessWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.all(16),
       children: [
-        if (cover != null) ...[_photo(cover!), const SizedBox(height: 16)],
+        if (recipe.coverImageUrl != null)
+          _photo(context, recipe.coverImageUrl!),
         Text(recipe.title, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
         Text(
@@ -82,10 +82,8 @@ class RecipePreview extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(recipe.steps[i].text),
-                      if (stepPhotos[i] != null) ...[
-                        const SizedBox(height: 8),
-                        _photo(stepPhotos[i]!),
-                      ],
+                      if (recipe.steps[i].photoUrl != null)
+                        _photo(context, recipe.steps[i].photoUrl!),
                     ],
                   ),
                 ),
