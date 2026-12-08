@@ -9,6 +9,12 @@ import 'package:sufrah/providers/auth_provider.dart';
 
 import 'helpers/test_app.dart';
 
+/// Opens the settings sheet on S6, where the email and Sign out are.
+Future<void> openSettings(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Settings'));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('F1 sign in: validation, wrong password and redirect', (
     tester,
@@ -92,9 +98,11 @@ void main() {
     await tester.tap(tab('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Test User'), findsOneWidget);
-    expect(find.text('test@sufrah.app'), findsOneWidget);
     expect(find.text('T'), findsOneWidget);
+    expect(find.text('2 recipes'), findsOneWidget);
 
+    await openSettings(tester);
+    expect(find.text('test@sufrah.app'), findsOneWidget);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(AppBar, 'Sign in'), findsOneWidget);
@@ -115,9 +123,12 @@ void main() {
     await tester.tap(tab('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('sara'), findsOneWidget);
-    expect(find.text('sara@example.com'), findsOneWidget);
     expect(find.text('S'), findsOneWidget);
+    expect(find.text('0 recipes'), findsOneWidget);
+    expect(find.text('You have not published a recipe yet'), findsOneWidget);
 
+    await openSettings(tester);
+    expect(find.text('sara@example.com'), findsOneWidget);
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('No account? Sign up'));
@@ -153,6 +164,7 @@ void main() {
     await tester.tap(tab('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Test User'), findsOneWidget);
+    await openSettings(tester);
     expect(find.text('test@sufrah.app'), findsOneWidget);
   });
 }

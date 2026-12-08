@@ -40,6 +40,17 @@
   "createTitle": "وصفة جديدة",
 
   "profileTitle": "حسابي",
+  "profileRecipeCount": "{count, plural, zero{لا توجد وصفات} one{وصفة واحدة} two{وصفتان} few{{count} وصفات} many{{count} وصفة} other{{count} وصفة}}",
+  "profilePublished": "وصفاتي",
+  "profileSaved": "المحفوظة",
+  "profileNoPublished": "لم تنشر أي وصفة بعد",
+  "profileCreateRecipe": "أضف وصفة",
+  "profileNoSaved": "لم تحفظ أي وصفة بعد",
+  "profileNoRecipes": "لا توجد وصفات بعد",
+  "profileSaveCount": "{count, plural, zero{لم يحفظها أحد بعد} one{حفظها شخص واحد} two{حفظها شخصان} few{حفظها {count} أشخاص} many{حفظها {count} شخصًا} other{حفظها {count} شخص}}",
+  "profileSettings": "الإعدادات",
+  "profileLanguage": "اللغة",
+  "profileSignOut": "تسجيل الخروج",
 
   "errorNetwork": "لا يوجد اتصال بالإنترنت. تأكد من الاتصال وحاول مرة أخرى.",
   "errorPermissionDenied": "ليست لديك صلاحية للقيام بذلك.",

@@ -40,6 +40,27 @@
   "createTitle": "Create recipe",
 
   "profileTitle": "Profile",
+  "profileRecipeCount": "{count, plural, =1{1 recipe} other{{count} recipes}}",
+  "@profileRecipeCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profilePublished": "Published",
+  "profileSaved": "Saved",
+  "profileNoPublished": "You have not published a recipe yet",
+  "profileCreateRecipe": "Create recipe",
+  "profileNoSaved": "No saved recipes yet",
+  "profileNoRecipes": "No recipes yet",
+  "profileSaveCount": "{count, plural, =0{Not saved yet} =1{Saved by 1 person} other{Saved by {count} people}}",
+  "@profileSaveCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileSettings": "Settings",
+  "profileLanguage": "Language",
+  "profileSignOut": "Sign out",
 
   "errorNetwork": "No internet connection. Check your connection and try again.",
   "errorPermissionDenied": "You do not have permission to do that.",
