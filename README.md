@@ -116,7 +116,6 @@ screenshots/       Screenshots used in this README
 | `cached_network_image` | ^4.1.1 | Recipe photos on S4, kept in a cache | MIT |
 | `shared_preferences` | ^2.5.6 | Remembers the chosen language | BSD-3-Clause |
 | `flutter_localizations` (SDK) and `intl` | ^0.20.3 | Arabic and English texts generated from the `.arb` files | BSD-3-Clause |
-| `cupertino_icons` | ^1.0.8 | iOS-style icon font (Flutter template default) | MIT |
 | `flutter_lints` (dev) | ^6.0.0 | Static analysis rules | BSD-3-Clause |
 
 ## Data source
