@@ -32,8 +32,25 @@
   "authNoAccount": "No account? Sign up",
 
   "feedTitle": "Discover",
+  "feedEmpty": "No recipes yet",
+  "feedCreateRecipe": "Create recipe",
 
   "searchTitle": "Search",
+  "searchHint": "Search by title or ingredient",
+  "searchNoResults": "No results",
+  "searchMaxMinutes": "Up to {minutes} min",
+  "@searchMaxMinutes": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+
+  "cardBy": "By {author}",
+  "@cardBy": {
+    "placeholders": {
+      "author": {"type": "String"}
+    }
+  },
 
   "detailsTitle": "Recipe details",
   "detailsNotFound": "Recipe not found",
