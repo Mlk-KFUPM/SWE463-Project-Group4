@@ -47,7 +47,7 @@ The app uses Firebase Authentication (email and password) and Cloud Firestore. T
 | F2 | Discover feed and search | S2, S3 | Implemented |
 | F3 | Recipe details with servings scaling | S4 | Implemented |
 | F4 | Create and publish a recipe | S5 | Implemented |
-| F5 | Save and like | S2, S4, S6 | Not started (Phase 4) |
+| F5 | Save and like | S2, S4, S6 | Implemented |
 | F6 | Arabic and English interface | All | Not started (Phase 4) |
 
 End-to-end flow: Create tab → fill in the recipe form → Publish → the new recipe appears at the top of the Discover feed, opens in Recipe details and can be found in Search.
@@ -55,9 +55,9 @@ End-to-end flow: Create tab → fill in the recipe form → Publish → the new 
 ## How to test
 
 1. **Sign in (S1).** Tap Sign in with empty fields to see the errors under each field. Try `abc` / `123` to see the email and password rules; each error clears as soon as the field is fixed. Try your account with a wrong password to see "Wrong email or password." Use the eye icon to show or hide the password. Then sign in. Close and reopen the app: you are still signed in.
-2. **Discover feed (S2).** The feed shows a loading spinner, then two recipes. Pull down to refresh. Tap a card to open it.
+2. **Discover feed (S2).** The feed shows a loading spinner, then two recipes. Pull down to refresh. Tap a card to open it. Tap the heart and the bookmark on a card: the like count goes up by one, and the recipe shows as liked and saved in Recipe details and in Profile > Saved.
 3. **Recipe details (S4).** Chicken Kabsa is written for 4 servings. Press + once: 1.5 kg chicken becomes 1.9 kg and 3 cups rice becomes 3.8 cups. The − button stops at 1. The back arrow returns to the previous screen.
-4. **Search (S3).** Type part of a title (`luq`) or an ingredient (`rice`). Pick a category chip to filter; tap it again to clear it. Type `zzz` to see "No results".
+4. **Search (S3).** Type part of a title (`luq`) or an ingredient (`rice`). Pick a category chip to filter; tap it again to clear it. Type `zzz` to see "No results". The second row of chips filters by difficulty (Easy, Medium, Hard) and prep time (Up to 30 min, Up to 60 min), and works together with the text and the category chip.
 5. **Create recipe (S5), the end-to-end flow.** Tap Publish on the empty form to see the validation errors. Fill in a title, category, difficulty, prep time, servings, one ingredient and one step, then tap Publish. A "Recipe published" message appears and the new recipe is at the top of the feed. Open it and change its servings, then find it in Search.
 6. **Profile (S6).** Shows your initial, name and email. Sign out returns to S1, and Back does not return to the app.
 7. **Sign up.** On S1 tap "No account? Sign up", create an account, and check that Profile shows the new name. Signing up again with the same email shows an error.
@@ -70,7 +70,14 @@ flutter analyze
 flutter test
 ```
 
-The widget tests start the real app (router, providers and screens) on fake services and go through each feature like a user, one file per feature: `test/f1_account_test.dart` to `test/f4_create_test.dart`. `test/recipe_provider_test.dart` (loading, save and like, undo on failure, sign out) and `test/models_test.dart` (Firestore round trip, servings scaling) are unit tests.
+The widget tests start the real app (router, providers and screens) on fake services and go through each feature like a user, one file per feature: `test/f1_account_test.dart` to `test/f4_create_test.dart`. `test/recipe_provider_test.dart` (loading, save and like, undo on failure, sign out) and `test/models_test.dart` (Firestore round trip, servings scaling) are unit tests. `test/f2_feed_search_test.dart` now also covers the difficulty and prep time chips, like and save on a card, a like that fails and is undone with a message, and a small phone with large text in Arabic.
+
+## Screenshots
+
+| | English | Arabic |
+|---|---------|--------|
+| Discover (S2) | ![Discover feed in English](screenshots/s2_discover_en.jpg) | ![Discover feed in Arabic](screenshots/s2_discover_ar.jpg) |
+| Search (S3) | ![Search in English](screenshots/s3_search_en.jpg) | ![Search in Arabic](screenshots/s3_search_ar.jpg) |
 
 ## Project structure
 
@@ -115,15 +122,15 @@ Screens never call the services directly. They go through the providers in `lib/
 
 ## Known issues
 
-- The Arabic interface (F6) and the save/like buttons (F5) are not done yet. The save/like data is ready in `RecipeProvider`.
-- Some screens are simpler than the Phase 2 design: S5 is a single-page form (no step bar, preview or photos), S3 searches titles and ingredients and filters by category but has no prep time or difficulty filters, S6 has no Published/Saved tabs or settings yet, and recipe cards show an icon instead of a photo.
+- The Arabic interface (F6) is not done yet.
+- Some screens are simpler than the Phase 2 design: S5 is a single-page form (no step bar, preview or photos), and S6 has no Published/Saved tabs or settings yet.
 
 ## Team and contributions
 
 | Member | Phase 3 work | Branch and pull request |
 |--------|--------------|-------------------------|
 | Abdulmalik Alsafadi (team lead) | Services and providers, F4 create recipe form (S5), README | `foundation` (#2), `abdulmalik/create-recipe` (#4) |
-| Faris Alshahrany | F2 Discover feed (S2), search (S3), RecipeCard widget | `faris/feed-search` (#5) |
+| Faris Alshahrany | F2 Discover feed (S2), search (S3), RecipeCard widget. Phase 4: like and save on recipe cards (S2, S3), cover photo on cards, difficulty and prep time filters in Search, Arabic texts for S2 and S3, tests in `test/f2_feed_search_test.dart` | `faris/feed-search` (#5), `faris/cards-save-like` |
 | Abdullah Baleid | F3 recipe details with servings stepper (S4), merging and testing the branches, end-to-end tests, fixes after the merge | `baleid/recipe-details` (#3), commits on `main` |
 | Abdullah Binsheheween | F1 sign in / sign up (S1), profile (S6), sign-in redirect | `binsheheween/auth` (#6) |
 
@@ -133,6 +140,6 @@ As allowed by the course, we used Claude Code (Anthropic) as a helper. Each memb
 
 - Phase 2 starter project (routing, placeholder screens): generated with Claude Code.
 - Abdulmalik Alsafadi: used Claude Code to help write the services, providers, create recipe form, and README.
-- Faris Alshahrany: used Claude Code to help build the Discover feed, search filters, and recipe cards.
+- Faris Alshahrany: used Claude Code to help build the Discover feed, search filters, and recipe cards. In Phase 4, used Claude (Anthropic) to help write the like and save buttons on the recipe cards, the difficulty and prep time filters in Search, the Arabic texts for S2 and S3 and their tests, and to run the manual test in the browser and take the screenshots. I reviewed the code and can explain it.
 - Abdullah Baleid: used Claude Code to help write the S4 recipe details screen with the servings stepper, to merge and test the Phase 3 branches, to write the end-to-end tests, and for small fixes after the merge (shared category and difficulty labels, the search error state, extra spaces and ingredient names in search, the empty-feed button, the password eye icon, the sign out button, and form errors that now stay on the right field and clear once fixed).
 - Abdullah Binsheheween: used Claude Code to help build the sign-in and sign-up form, profile screen, and sign-in redirects.
