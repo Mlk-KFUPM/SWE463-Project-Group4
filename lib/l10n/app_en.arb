@@ -1,0 +1,140 @@
+{
+  "@@locale": "en",
+
+  "appTitle": "Sufrah",
+  "tryAgain": "Try again",
+  "cancel": "Cancel",
+  "navDiscover": "Discover",
+  "navSearch": "Search",
+  "navCreate": "Create",
+  "navProfile": "Profile",
+  "categoryMainDish": "Main dish",
+  "categoryAppetiser": "Appetiser",
+  "categoryDessert": "Dessert",
+  "categoryDrink": "Drink",
+  "difficultyEasy": "Easy",
+  "difficultyMedium": "Medium",
+  "difficultyHard": "Hard",
+
+  "authSignIn": "Sign in",
+  "authSignUp": "Sign up",
+  "authName": "Name",
+  "authEmail": "Email",
+  "authPassword": "Password",
+  "authShowPassword": "Show password",
+  "authHidePassword": "Hide password",
+  "authNameRequired": "Name is required",
+  "authEmailRequired": "Email is required",
+  "authEmailInvalid": "Enter a valid email",
+  "authPasswordRequired": "Password is required",
+  "authPasswordTooShort": "Password must be at least 6 characters",
+  "authHaveAccount": "Already have an account? Sign in",
+  "authNoAccount": "No account? Sign up",
+
+  "feedTitle": "Discover",
+
+  "searchTitle": "Search",
+
+  "detailsTitle": "Recipe details",
+
+  "createTitle": "Create recipe",
+  "createStepBasic": "Basic information",
+  "createStepIngredients": "Ingredients",
+  "createStepSteps": "Steps",
+  "createStepOf": "Step {current} of 3 · {name}",
+  "@createStepOf": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "name": {"type": "String"}
+    }
+  },
+  "createRecipeTitle": "Title",
+  "createCoverLink": "Cover photo link (optional)",
+  "createPhotoLink": "Photo link (optional)",
+  "createBadLink": "Enter a full link starting with https://",
+  "createCategory": "Category",
+  "createDifficulty": "Difficulty",
+  "createPrepTime": "Prep time (min)",
+  "createServings": "Servings",
+  "createQuantity": "Qty",
+  "createUnit": "Unit",
+  "createIngredient": "Ingredient",
+  "createAddIngredient": "Add ingredient",
+  "createRemoveIngredient": "Remove ingredient",
+  "createStepNumber": "Step {number}",
+  "@createStepNumber": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "createInstructions": "Instructions",
+  "createAddStep": "Add step",
+  "createRemoveStep": "Remove step",
+  "createNext": "Next",
+  "createBack": "Back",
+  "createPreview": "Preview",
+  "createPublish": "Publish",
+  "createSummary": "{category} · {minutes} min · {difficulty} · Serves {servings}",
+  "@createSummary": {
+    "placeholders": {
+      "category": {"type": "String"},
+      "minutes": {"type": "int"},
+      "difficulty": {"type": "String"},
+      "servings": {"type": "int"}
+    }
+  },
+  "createPublished": "Recipe published",
+  "createPublishedBody": "{title} is now visible to the community.",
+  "@createPublishedBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "createViewRecipe": "View recipe",
+  "createAnother": "Create another",
+  "createPublishFailed": "Could not publish the recipe. {reason}",
+  "@createPublishFailed": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "createNeedIngredient": "Add at least one ingredient.",
+  "createNeedStep": "Add at least one step.",
+  "createRequired": "Required",
+  "createTitleTooShort": "Title must be at least 3 characters",
+  "createChooseCategory": "Choose a category",
+  "createChooseDifficulty": "Choose a difficulty",
+  "createWholeNumber": "Enter a whole number",
+  "createPositiveNumber": "Enter a number above 0",
+
+  "profileTitle": "Profile",
+  "profileRecipeCount": "{count, plural, =1{1 recipe} other{{count} recipes}}",
+  "@profileRecipeCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profilePublished": "Published",
+  "profileSaved": "Saved",
+  "profileNoPublished": "You have not published a recipe yet",
+  "profileCreateRecipe": "Create recipe",
+  "profileNoSaved": "No saved recipes yet",
+  "profileNoRecipes": "No recipes yet",
+  "profileSaveCount": "{count, plural, =0{Not saved yet} =1{Saved by 1 person} other{Saved by {count} people}}",
+  "@profileSaveCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "profileSettings": "Settings",
+  "profileLanguage": "Language",
+  "profileSignOut": "Sign out",
+
+  "errorNetwork": "No internet connection. Check your connection and try again.",
+  "errorPermissionDenied": "You do not have permission to do that.",
+  "errorWrongCredentials": "Wrong email or password.",
+  "errorEmailInUse": "An account with this email already exists.",
+  "errorWeakPassword": "This password is too weak. Use at least 6 characters.",
+  "errorTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "errorUnknown": "Something went wrong. Please try again."
+}

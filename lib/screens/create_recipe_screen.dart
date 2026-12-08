@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../models/ingredient.dart';
 import '../models/recipe.dart';
 import '../models/recipe_step.dart';
@@ -9,21 +10,14 @@ import '../providers/auth_provider.dart';
 import '../providers/recipe_provider.dart';
 import '../services/app_exception.dart';
 import '../utils/error_messages.dart';
-import '../widgets/recipe_card.dart';
+import '../widgets/create_recipe/basic_info_step.dart';
+import '../widgets/create_recipe/ingredients_step.dart';
+import '../widgets/create_recipe/published_view.dart';
+import '../widgets/create_recipe/recipe_preview.dart';
+import '../widgets/create_recipe/steps_step.dart';
 
-/// The three text fields of one ingredient row.
-class _IngredientFields {
-  final quantity = TextEditingController();
-  final unit = TextEditingController();
-  final name = TextEditingController();
-
-  void dispose() {
-    quantity.dispose();
-    unit.dispose();
-    name.dispose();
-  }
-}
-
+/// S5: a three-step form, then a preview, then the success view.
+/// The whole draft is local state (setState) until Publish.
 class CreateRecipeScreen extends StatefulWidget {
   const CreateRecipeScreen({super.key});
 
@@ -32,97 +26,48 @@ class CreateRecipeScreen extends StatefulWidget {
 }
 
 class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
-  var _formKey = GlobalKey<FormState>();
+  static const _previewPage = 3; // pages 0, 1 and 2 are the three steps
+
+  // One Form per step, so Next only checks the fields of the current step.
+  final _formKeys = List.generate(3, (_) => GlobalKey<FormState>());
   final _title = TextEditingController();
+  final _coverLink = TextEditingController();
   final _prepTime = TextEditingController();
   final _servings = TextEditingController();
   RecipeCategory? _category;
   Difficulty? _difficulty;
-  List<_IngredientFields> _ingredients = [_IngredientFields()];
-  List<TextEditingController> _steps = [TextEditingController()];
-  bool _saving = false;
+  List<IngredientFields> _ingredients = [IngredientFields()];
+  List<StepFields> _steps = [StepFields()];
 
-  // Off at first. After a failed Publish, each field is checked again as
-  // soon as it changes, so an error goes away once the field is fixed.
+  int _page = 0;
+  bool _publishing = false;
+  Recipe? _published; // set after publishing, shows the success view
+
+  // Made once per draft, so publishing again after a failure saves the same
+  // recipe instead of a copy.
+  String? _recipeId;
+
+  // Off at first. After a failed Next, each field is checked again as soon
+  // as it changes, so an error goes away once the field is fixed.
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
 
   @override
   void dispose() {
     _title.dispose();
+    _coverLink.dispose();
     _prepTime.dispose();
     _servings.dispose();
+    _disposeRows();
+    super.dispose();
+  }
+
+  void _disposeRows() {
     for (final i in _ingredients) {
       i.dispose();
     }
     for (final s in _steps) {
       s.dispose();
     }
-    super.dispose();
-  }
-
-  String? _required(String? value) {
-    if (value == null || value.trim().isEmpty) return 'Required';
-    return null;
-  }
-
-  String? _positiveNumber(String? value) {
-    final number = double.tryParse(value?.trim() ?? '');
-    if (number == null || number <= 0) return 'Enter a number above 0';
-    return null;
-  }
-
-  void _showMessage(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-  }
-
-  Future<void> _publish() async {
-    if (!_formKey.currentState!.validate()) {
-      setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
-      return;
-    }
-    if (_ingredients.isEmpty || _steps.isEmpty) {
-      _showMessage('Add at least one ingredient and one step.');
-      return;
-    }
-
-    final user = context.read<AuthProvider>().user;
-    final recipe = Recipe(
-      id: '',
-      authorId: user?.id ?? 'guest',
-      authorName: user?.name ?? 'Guest',
-      title: _title.text.trim(),
-      category: _category!,
-      prepTimeMinutes: int.parse(_prepTime.text.trim()),
-      servings: int.parse(_servings.text.trim()),
-      difficulty: _difficulty!,
-      ingredients: _ingredients
-          .map(
-            (i) => Ingredient(
-              quantity: double.parse(i.quantity.text.trim()),
-              unit: i.unit.text.trim(),
-              name: i.name.text.trim(),
-            ),
-          )
-          .toList(),
-      steps: _steps.map((s) => RecipeStep(text: s.text.trim())).toList(),
-      createdAt: DateTime.now(),
-    );
-
-    setState(() => _saving = true);
-    try {
-      await context.read<RecipeProvider>().addRecipe(recipe);
-      if (!mounted) return;
-      _showMessage('Recipe published');
-      _clearForm();
-      context.go('/feed');
-    } catch (e) {
-      if (!mounted) return;
-      final error = e is AppException ? e.error : AppError.unknown;
-      _showMessage(
-        'Could not publish the recipe. ${errorMessage(context, error)}',
-      );
-    }
-    if (mounted) setState(() => _saving = false);
   }
 
   /// Frees a removed row's controllers after the row has left the screen.
@@ -130,189 +75,226 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => dispose());
   }
 
-  void _clearForm() {
-    final oldIngredients = _ingredients;
-    final oldSteps = _steps;
+  void _showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void _next() {
+    final l10n = AppLocalizations.of(context);
+    if (!_formKeys[_page].currentState!.validate()) {
+      setState(() => _autovalidate = AutovalidateMode.onUserInteraction);
+      return;
+    }
+    if (_page == 1 && _ingredients.isEmpty) {
+      _showMessage(l10n.createNeedIngredient);
+      return;
+    }
+    if (_page == 2 && _steps.isEmpty) {
+      _showMessage(l10n.createNeedStep);
+      return;
+    }
     setState(() {
-      _formKey = GlobalKey<FormState>(); // a new key rebuilds empty fields
+      _page++;
       _autovalidate = AutovalidateMode.disabled;
+    });
+  }
+
+  void _back() {
+    setState(() {
+      _page--;
+      _autovalidate = AutovalidateMode.disabled;
+    });
+  }
+
+  // Empty link fields are saved as no photo.
+  String? _link(TextEditingController field) {
+    final text = field.text.trim();
+    return text.isEmpty ? null : text;
+  }
+
+  /// The recipe as typed so far. Only called once every step is valid.
+  Recipe _draft() {
+    final user = context.read<AuthProvider>().user;
+    return Recipe(
+      id: _recipeId ?? '',
+      authorId: user?.id ?? '',
+      authorName: user?.name ?? '',
+      title: _title.text.trim(),
+      coverImageUrl: _link(_coverLink),
+      category: _category!,
+      prepTimeMinutes: int.parse(_prepTime.text.trim()),
+      servings: int.parse(_servings.text.trim()),
+      difficulty: _difficulty!,
+      ingredients: [
+        for (final i in _ingredients)
+          Ingredient(
+            quantity: double.parse(i.quantity.text.trim()),
+            unit: i.unit.text.trim(),
+            name: i.name.text.trim(),
+          ),
+      ],
+      steps: [
+        for (final s in _steps)
+          RecipeStep(text: s.text.text.trim(), photoUrl: _link(s.photoLink)),
+      ],
+      createdAt: DateTime.now(),
+    );
+  }
+
+  Future<void> _publish() async {
+    final recipes = context.read<RecipeProvider>();
+    final l10n = AppLocalizations.of(context);
+    _recipeId ??= recipes.newRecipeId();
+    final recipe = _draft();
+    setState(() => _publishing = true);
+    try {
+      await recipes.addRecipe(recipe);
+      if (!mounted) return;
+      setState(() => _published = recipe);
+    } catch (e) {
+      // Everything typed stays, so the user can try again.
+      if (!mounted) return;
+      final error = e is AppException ? e.error : AppError.unknown;
+      _showMessage(l10n.createPublishFailed(errorMessage(context, error)));
+    }
+    if (mounted) setState(() => _publishing = false);
+  }
+
+  void _createAnother() {
+    // The form is not on screen now (the success view is), so the old rows
+    // can be freed at once.
+    _disposeRows();
+    setState(() {
       _title.clear();
+      _coverLink.clear();
       _prepTime.clear();
       _servings.clear();
       _category = null;
       _difficulty = null;
-      _ingredients = [_IngredientFields()];
-      _steps = [TextEditingController()];
+      _ingredients = [IngredientFields()];
+      _steps = [StepFields()];
+      _page = 0;
+      _recipeId = null;
+      _published = null;
     });
-    for (final i in oldIngredients) {
-      _disposeLater(i.dispose);
-    }
-    for (final s in oldSteps) {
-      _disposeLater(s.dispose);
-    }
+  }
+
+  Widget _currentStep() {
+    return switch (_page) {
+      0 => BasicInfoStep(
+        title: _title,
+        coverLink: _coverLink,
+        prepTime: _prepTime,
+        servings: _servings,
+        category: _category,
+        difficulty: _difficulty,
+        onCategoryChanged: (value) => setState(() => _category = value),
+        onDifficultyChanged: (value) => setState(() => _difficulty = value),
+      ),
+      1 => IngredientsStep(
+        ingredients: _ingredients,
+        onAdd: () => setState(() => _ingredients.add(IngredientFields())),
+        onRemove: (row) {
+          setState(() => _ingredients.remove(row));
+          _disposeLater(row.dispose);
+        },
+      ),
+      _ => StepsStep(
+        steps: _steps,
+        onAdd: () => setState(() => _steps.add(StepFields())),
+        onRemove: (step) {
+          setState(() => _steps.remove(step));
+          _disposeLater(step.dispose);
+        },
+      ),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final published = _published;
+    if (published != null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.createTitle)),
+        body: PublishedView(
+          title: published.title,
+          onViewRecipe: () => context.push('/recipe/${published.id}'),
+          onCreateAnother: _createAnother,
+        ),
+      );
+    }
+
+    final onPreview = _page == _previewPage;
+    final stepNames = [
+      l10n.createStepBasic,
+      l10n.createStepIngredients,
+      l10n.createStepSteps,
+    ];
+    final nextLabel = switch (_page) {
+      2 => l10n.createPreview,
+      _previewPage => l10n.createPublish,
+      _ => l10n.createNext,
+    };
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Create recipe')),
-      body: Form(
-        key: _formKey,
-        autovalidateMode: _autovalidate,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            TextFormField(
-              controller: _title,
-              decoration: const InputDecoration(labelText: 'Title'),
-              validator: (value) {
-                if (value == null || value.trim().length < 3) {
-                  return 'Title must be at least 3 characters';
-                }
-                return null;
-              },
-            ),
-            DropdownButtonFormField<RecipeCategory>(
-              initialValue: _category,
-              decoration: const InputDecoration(labelText: 'Category'),
-              items: RecipeCategory.values
-                  .map(
-                    (c) => DropdownMenuItem(
-                      value: c,
-                      child: Text(categoryLabel(c)),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() => _category = value),
-              validator: (value) => value == null ? 'Choose a category' : null,
-            ),
-            DropdownButtonFormField<Difficulty>(
-              initialValue: _difficulty,
-              decoration: const InputDecoration(labelText: 'Difficulty'),
-              items: Difficulty.values
-                  .map(
-                    (d) => DropdownMenuItem(
-                      value: d,
-                      child: Text(difficultyLabel(d)),
-                    ),
-                  )
-                  .toList(),
-              onChanged: (value) => setState(() => _difficulty = value),
-              validator: (value) =>
-                  value == null ? 'Choose a difficulty' : null,
-            ),
-            TextFormField(
-              controller: _prepTime,
-              decoration: const InputDecoration(
-                labelText: 'Prep time (minutes)',
-              ),
-              keyboardType: TextInputType.number,
-              validator: (value) => int.tryParse(value?.trim() ?? '') == null
-                  ? 'Enter a whole number'
-                  : _positiveNumber(value),
-            ),
-            TextFormField(
-              controller: _servings,
-              decoration: const InputDecoration(labelText: 'Servings'),
-              keyboardType: TextInputType.number,
-              validator: (value) => int.tryParse(value?.trim() ?? '') == null
-                  ? 'Enter a whole number'
-                  : _positiveNumber(value),
-            ),
-            const SizedBox(height: 24),
-            Text('Ingredients', style: Theme.of(context).textTheme.titleMedium),
-            for (final ingredient in _ingredients)
-              Row(
-                key: ObjectKey(ingredient),
-                // Top-aligned so the fields stay level when an error shows.
+      appBar: AppBar(
+        title: Text(onPreview ? l10n.createPreview : l10n.createTitle),
+      ),
+      body: Column(
+        children: [
+          if (!onPreview)
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 16, 0),
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: TextFormField(
-                      controller: ingredient.quantity,
-                      // Up to three lines so the error is not cut off in
-                      // this narrow field.
-                      decoration: const InputDecoration(
-                        labelText: 'Qty',
-                        errorMaxLines: 3,
-                      ),
-                      keyboardType: TextInputType.number,
-                      validator: _positiveNumber,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: TextFormField(
-                      controller: ingredient.unit,
-                      decoration: const InputDecoration(labelText: 'Unit'),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    flex: 2,
-                    child: TextFormField(
-                      controller: ingredient.name,
-                      decoration: const InputDecoration(labelText: 'Name'),
-                      validator: _required,
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () {
-                      setState(() => _ingredients.remove(ingredient));
-                      _disposeLater(ingredient.dispose);
-                    },
-                  ),
+                  Text(l10n.createStepOf(_page + 1, stepNames[_page])),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(value: (_page + 1) / 3),
                 ],
               ),
-            TextButton.icon(
-              icon: const Icon(Icons.add),
-              label: const Text('Add ingredient'),
-              onPressed: () =>
-                  setState(() => _ingredients.add(_IngredientFields())),
             ),
-            const SizedBox(height: 24),
-            Text('Steps', style: Theme.of(context).textTheme.titleMedium),
-            for (var i = 0; i < _steps.length; i++)
-              Row(
-                key: ObjectKey(_steps[i]),
-                children: [
+          Expanded(
+            child: onPreview
+                ? RecipePreview(recipe: _draft())
+                : Form(
+                    key: _formKeys[_page],
+                    autovalidateMode: _autovalidate,
+                    child: _currentStep(),
+                  ),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.all(16),
+            child: Row(
+              children: [
+                if (_page > 0) ...[
                   Expanded(
-                    child: TextFormField(
-                      controller: _steps[i],
-                      decoration: InputDecoration(labelText: 'Step ${i + 1}'),
-                      validator: _required,
+                    child: OutlinedButton(
+                      onPressed: _publishing ? null : _back,
+                      child: Text(l10n.createBack),
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.delete),
-                    onPressed: () {
-                      final step = _steps[i];
-                      setState(() => _steps.removeAt(i));
-                      _disposeLater(step.dispose);
-                    },
-                  ),
+                  const SizedBox(width: 12),
                 ],
-              ),
-            TextButton.icon(
-              icon: const Icon(Icons.add),
-              label: const Text('Add step'),
-              onPressed: () =>
-                  setState(() => _steps.add(TextEditingController())),
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _publishing
+                        ? null
+                        : (onPreview ? _publish : _next),
+                    child: _publishing
+                        ? const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(nextLabel),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: _saving ? null : _publish,
-              child: _saving
-                  ? const SizedBox(
-                      height: 20,
-                      width: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Publish'),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
