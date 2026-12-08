@@ -32,8 +32,15 @@
   "authNoAccount": "ليس لديك حساب؟ أنشئ حسابًا",
 
   "feedTitle": "اكتشف",
+  "feedEmpty": "لا توجد وصفات بعد",
+  "feedCreateRecipe": "أضف وصفة",
 
   "searchTitle": "بحث",
+  "searchHint": "ابحث باسم الوصفة أو أحد المكونات",
+  "searchNoResults": "لا توجد نتائج",
+  "searchMaxMinutes": "حتى {minutes} دقيقة",
+
+  "cardBy": "بواسطة {author}",
 
   "detailsTitle": "تفاصيل الوصفة",
   "detailsNotFound": "الوصفة غير موجودة",

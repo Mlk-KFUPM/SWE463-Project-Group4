@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../providers/recipe_provider.dart';
 import '../services/app_exception.dart';
 import '../utils/error_messages.dart';
@@ -16,7 +17,7 @@ class DiscoverFeedScreen extends StatelessWidget {
     final provider = context.watch<RecipeProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Discover')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).feedTitle)),
       body: RefreshIndicator(
         onRefresh: () => context.read<RecipeProvider>().loadRecipes(),
         child: _buildBody(context, provider),
@@ -25,6 +26,7 @@ class DiscoverFeedScreen extends StatelessWidget {
   }
 
   Widget _buildBody(BuildContext context, RecipeProvider provider) {
+    final l10n = AppLocalizations.of(context);
     switch (provider.status) {
       case LoadStatus.loading:
         return const Center(child: CircularProgressIndicator());
@@ -35,13 +37,13 @@ class DiscoverFeedScreen extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           children: [
             const SizedBox(height: 200),
-            const Center(child: Text('No recipes yet')),
+            Center(child: Text(l10n.feedEmpty)),
             const SizedBox(height: 16),
             // As in the design, an empty feed points the user to S5.
             Center(
               child: FilledButton(
                 onPressed: () => context.go('/create'),
-                child: const Text('Create recipe'),
+                child: Text(l10n.feedCreateRecipe),
               ),
             ),
           ],
@@ -62,7 +64,7 @@ class DiscoverFeedScreen extends StatelessWidget {
             Center(
               child: FilledButton(
                 onPressed: () => context.read<RecipeProvider>().loadRecipes(),
-                child: const Text('Try again'),
+                child: Text(l10n.tryAgain),
               ),
             ),
           ],
