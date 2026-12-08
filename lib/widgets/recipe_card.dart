@@ -29,9 +29,8 @@ class RecipeCard extends StatelessWidget {
       // Saved tab.
       if (!context.mounted) return;
       final error = e is AppException ? e.error : AppError.unknown;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(errorMessage(context, error))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(errorMessage(context, error))));
     }
   }
 
