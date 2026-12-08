@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
+import '../utils/email.dart';
 import '../utils/error_messages.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -118,7 +119,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (value == null || value.trim().isEmpty) {
                     return l10n.authEmailRequired;
                   }
-                  if (!value.contains('@') || !value.contains('.')) {
+                  if (!isValidEmail(value)) {
                     return l10n.authEmailInvalid;
                   }
                   return null;
