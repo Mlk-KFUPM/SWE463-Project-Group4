@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../providers/auth_provider.dart';
 import '../utils/error_messages.dart';
 
@@ -66,11 +67,14 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: Text(_isSignUp ? 'Sign up' : 'Sign in')),
+      appBar: AppBar(
+        title: Text(_isSignUp ? l10n.authSignUp : l10n.authSignIn),
+      ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsetsDirectional.all(16),
         child: Form(
           key: _formKey,
           autovalidateMode: _autovalidate,
@@ -86,7 +90,7 @@ class _SignInScreenState extends State<SignInScreen> {
               const SizedBox(height: 8),
               Center(
                 child: Text(
-                  'Sufrah',
+                  l10n.appTitle,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
               ),
@@ -97,10 +101,10 @@ class _SignInScreenState extends State<SignInScreen> {
                 TextFormField(
                   key: const ValueKey('name'),
                   controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Name'),
+                  decoration: InputDecoration(labelText: l10n.authName),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Name is required';
+                      return l10n.authNameRequired;
                     }
                     return null;
                   },
@@ -108,14 +112,14 @@ class _SignInScreenState extends State<SignInScreen> {
               TextFormField(
                 key: const ValueKey('email'),
                 controller: _emailController,
-                decoration: const InputDecoration(labelText: 'Email'),
+                decoration: InputDecoration(labelText: l10n.authEmail),
                 keyboardType: TextInputType.emailAddress,
                 validator: (value) {
                   if (value == null || value.trim().isEmpty) {
-                    return 'Email is required';
+                    return l10n.authEmailRequired;
                   }
                   if (!value.contains('@') || !value.contains('.')) {
-                    return 'Enter a valid email';
+                    return l10n.authEmailInvalid;
                   }
                   return null;
                 },
@@ -124,12 +128,14 @@ class _SignInScreenState extends State<SignInScreen> {
                 key: const ValueKey('password'),
                 controller: _passwordController,
                 decoration: InputDecoration(
-                  labelText: 'Password',
+                  labelText: l10n.authPassword,
                   suffixIcon: IconButton(
                     icon: Icon(
                       _hidePassword ? Icons.visibility : Icons.visibility_off,
                     ),
-                    tooltip: _hidePassword ? 'Show password' : 'Hide password',
+                    tooltip: _hidePassword
+                        ? l10n.authShowPassword
+                        : l10n.authHidePassword,
                     onPressed: () =>
                         setState(() => _hidePassword = !_hidePassword),
                   ),
@@ -137,10 +143,10 @@ class _SignInScreenState extends State<SignInScreen> {
                 obscureText: _hidePassword,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return 'Password is required';
+                    return l10n.authPasswordRequired;
                   }
                   if (value.length < 6) {
-                    return 'Password must be at least 6 characters';
+                    return l10n.authPasswordTooShort;
                   }
                   return null;
                 },
@@ -155,16 +161,14 @@ class _SignInScreenState extends State<SignInScreen> {
                         height: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : Text(_isSignUp ? 'Sign up' : 'Sign in'),
+                    : Text(_isSignUp ? l10n.authSignUp : l10n.authSignIn),
               ),
               TextButton(
                 onPressed: auth.isLoading
                     ? null
                     : () => setState(() => _isSignUp = !_isSignUp),
                 child: Text(
-                  _isSignUp
-                      ? 'Already have an account? Sign in'
-                      : 'No account? Sign up',
+                  _isSignUp ? l10n.authHaveAccount : l10n.authNoAccount,
                 ),
               ),
             ],

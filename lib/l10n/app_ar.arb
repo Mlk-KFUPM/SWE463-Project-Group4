@@ -1,0 +1,51 @@
+{
+  "@@locale": "ar",
+
+  "appTitle": "سفرة",
+  "tryAgain": "حاول مرة أخرى",
+  "cancel": "إلغاء",
+  "navDiscover": "اكتشف",
+  "navSearch": "بحث",
+  "navCreate": "أضف",
+  "navProfile": "حسابي",
+  "categoryMainDish": "طبق رئيسي",
+  "categoryAppetiser": "مقبلات",
+  "categoryDessert": "حلويات",
+  "categoryDrink": "مشروبات",
+  "difficultyEasy": "سهلة",
+  "difficultyMedium": "متوسطة",
+  "difficultyHard": "صعبة",
+
+  "authSignIn": "تسجيل الدخول",
+  "authSignUp": "إنشاء حساب",
+  "authName": "الاسم",
+  "authEmail": "البريد الإلكتروني",
+  "authPassword": "كلمة المرور",
+  "authShowPassword": "إظهار كلمة المرور",
+  "authHidePassword": "إخفاء كلمة المرور",
+  "authNameRequired": "اكتب اسمك",
+  "authEmailRequired": "اكتب بريدك الإلكتروني",
+  "authEmailInvalid": "البريد الإلكتروني غير صحيح",
+  "authPasswordRequired": "اكتب كلمة المرور",
+  "authPasswordTooShort": "كلمة المرور قصيرة، استخدم 6 أحرف على الأقل",
+  "authHaveAccount": "لديك حساب؟ سجّل الدخول",
+  "authNoAccount": "ليس لديك حساب؟ أنشئ حسابًا",
+
+  "feedTitle": "اكتشف",
+
+  "searchTitle": "بحث",
+
+  "detailsTitle": "تفاصيل الوصفة",
+
+  "createTitle": "وصفة جديدة",
+
+  "profileTitle": "حسابي",
+
+  "errorNetwork": "لا يوجد اتصال بالإنترنت. تأكد من الاتصال وحاول مرة أخرى.",
+  "errorPermissionDenied": "ليست لديك صلاحية للقيام بذلك.",
+  "errorWrongCredentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+  "errorEmailInUse": "يوجد حساب مسجّل بهذا البريد الإلكتروني.",
+  "errorWeakPassword": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+  "errorTooManyRequests": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+  "errorUnknown": "حدث خطأ ما. حاول مرة أخرى."
+}

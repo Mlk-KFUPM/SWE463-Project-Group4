@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
+import 'l10n/app_localizations.dart';
 import 'providers/auth_provider.dart';
+import 'providers/locale_provider.dart';
 import 'providers/recipe_provider.dart';
 import 'router/app_router.dart';
 import 'services/auth_service.dart';
@@ -57,6 +59,7 @@ class SufrahApp extends StatefulWidget {
 class _SufrahAppState extends State<SufrahApp> {
   late final AuthProvider _auth;
   late final RecipeProvider _recipes;
+  late final LocaleProvider _locale;
   late final GoRouter _router;
 
   @override
@@ -64,6 +67,7 @@ class _SufrahAppState extends State<SufrahApp> {
     super.initState();
     _auth = AuthProvider(widget.authService);
     _recipes = RecipeProvider(widget.recipeService);
+    _locale = LocaleProvider()..load();
     // One AuthProvider shared by the widgets (through Provider) and the router.
     _router = createRouter(_auth);
     _auth.addListener(_onAuthChanged);
@@ -81,6 +85,7 @@ class _SufrahAppState extends State<SufrahApp> {
     _router.dispose();
     _auth.dispose();
     _recipes.dispose();
+    _locale.dispose();
     super.dispose();
   }
 
@@ -90,13 +95,21 @@ class _SufrahAppState extends State<SufrahApp> {
       providers: [
         ChangeNotifierProvider.value(value: _auth),
         ChangeNotifierProvider.value(value: _recipes),
+        ChangeNotifierProvider.value(value: _locale),
       ],
-      child: MaterialApp.router(
-        title: 'Sufrah',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+      // Rebuilds MaterialApp when the language changes. With Arabic,
+      // MaterialApp sets right-to-left Directionality for every screen.
+      child: Consumer<LocaleProvider>(
+        builder: (context, localeProvider, child) => MaterialApp.router(
+          onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepOrange),
+          ),
+          locale: localeProvider.locale,
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: _router,
         ),
-        routerConfig: _router,
       ),
     );
   }
