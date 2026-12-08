@@ -61,7 +61,7 @@ void main() {
     // Tapping it opens the recipe details.
     await tester.tap(find.text('Luqaimat'));
     await tester.pumpAndSettle();
-    expect(find.widgetWithText(AppBar, 'Luqaimat'), findsOneWidget);
+    expect(find.widgetWithText(AppBar, 'Recipe details'), findsOneWidget);
   });
 
   testWidgets('Published lists only my recipes with their save count', (
