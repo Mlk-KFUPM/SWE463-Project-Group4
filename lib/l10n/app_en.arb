@@ -38,6 +38,71 @@
   "detailsTitle": "Recipe details",
 
   "createTitle": "Create recipe",
+  "createStepBasic": "Basic information",
+  "createStepIngredients": "Ingredients",
+  "createStepSteps": "Steps",
+  "createStepOf": "Step {current} of 3 · {name}",
+  "@createStepOf": {
+    "placeholders": {
+      "current": {"type": "int"},
+      "name": {"type": "String"}
+    }
+  },
+  "createRecipeTitle": "Title",
+  "createCategory": "Category",
+  "createDifficulty": "Difficulty",
+  "createPrepTime": "Prep time (min)",
+  "createServings": "Servings",
+  "createQuantity": "Qty",
+  "createUnit": "Unit",
+  "createIngredient": "Ingredient",
+  "createAddIngredient": "Add ingredient",
+  "createRemoveIngredient": "Remove ingredient",
+  "createStepNumber": "Step {number}",
+  "@createStepNumber": {
+    "placeholders": {
+      "number": {"type": "int"}
+    }
+  },
+  "createInstructions": "Instructions",
+  "createAddStep": "Add step",
+  "createRemoveStep": "Remove step",
+  "createNext": "Next",
+  "createBack": "Back",
+  "createPreview": "Preview",
+  "createPublish": "Publish",
+  "createSummary": "{category} · {minutes} min · {difficulty} · Serves {servings}",
+  "@createSummary": {
+    "placeholders": {
+      "category": {"type": "String"},
+      "minutes": {"type": "int"},
+      "difficulty": {"type": "String"},
+      "servings": {"type": "int"}
+    }
+  },
+  "createPublished": "Recipe published",
+  "createPublishedBody": "{title} is now visible to the community.",
+  "@createPublishedBody": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "createViewRecipe": "View recipe",
+  "createAnother": "Create another",
+  "createPublishFailed": "Could not publish the recipe. {reason}",
+  "@createPublishFailed": {
+    "placeholders": {
+      "reason": {"type": "String"}
+    }
+  },
+  "createNeedIngredient": "Add at least one ingredient.",
+  "createNeedStep": "Add at least one step.",
+  "createRequired": "Required",
+  "createTitleTooShort": "Title must be at least 3 characters",
+  "createChooseCategory": "Choose a category",
+  "createChooseDifficulty": "Choose a difficulty",
+  "createWholeNumber": "Enter a whole number",
+  "createPositiveNumber": "Enter a number above 0",
 
   "profileTitle": "Profile",
   "profileRecipeCount": "{count, plural, =1{1 recipe} other{{count} recipes}}",
