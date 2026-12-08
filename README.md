@@ -45,7 +45,7 @@ The app uses Firebase Authentication (email and password) and Cloud Firestore. T
 3. **Security rules.** `firestore.rules` holds the Firestore security rules. After changing the file, paste it into Firebase console > Firestore Database > Rules and press Publish. The Rules Playground on the same page can try a request before publishing.
 4. **The tests need no Firebase.** `flutter test` runs the app on the fake services in `test/fakes/`.
 
-`env.json` and the demo account's password are given to the instructor privately, never in GitHub.
+`env.json` is never committed to GitHub. The release APK on the [`final-submission` Release](https://github.com/Mlk-KFUPM/SWE463-Project-Group4/releases/tag/final-submission) already has the keys built in, so it installs and runs without this setup.
 
 ## Features
 
