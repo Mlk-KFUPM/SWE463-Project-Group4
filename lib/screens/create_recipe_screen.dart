@@ -7,6 +7,8 @@ import '../models/recipe.dart';
 import '../models/recipe_step.dart';
 import '../providers/auth_provider.dart';
 import '../providers/recipe_provider.dart';
+import '../services/app_exception.dart';
+import '../utils/error_messages.dart';
 import '../widgets/recipe_card.dart';
 
 /// The three text fields of one ingredient row.
@@ -115,7 +117,10 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       context.go('/feed');
     } catch (e) {
       if (!mounted) return;
-      _showMessage('Could not publish the recipe: $e');
+      final error = e is AppException ? e.error : AppError.unknown;
+      _showMessage(
+        'Could not publish the recipe. ${errorMessage(context, error)}',
+      );
     }
     if (mounted) setState(() => _saving = false);
   }

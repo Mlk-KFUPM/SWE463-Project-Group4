@@ -6,16 +6,38 @@ This is the Phase 3 working prototype. The submitted version is tagged `phase-3`
 
 ## Setup and run
 
-Requirements: Flutter 3.47 (Dart 3.13) or newer.
+Requirements: Flutter 3.47 (Dart 3.13) or newer, and an `env.json` file with the Firebase keys (see Firebase setup below).
 
 ```bash
 flutter pub get
-flutter run
+flutter run --dart-define-from-file=env.json
 ```
 
-The project includes the Android, iOS and web platforms (for example `flutter run -d chrome`).
+The app runs on Android and on the web (for example `flutter run -d edge --dart-define-from-file=env.json`).
 
-Test account: `test@sufrah.app` / `test1234` (or create a new account on the sign-up form).
+Create an account on the sign-up form.
+
+## Firebase setup
+
+The app uses Firebase Authentication (email and password) and Cloud Firestore. The Firebase keys are not in this repository: the app reads them from a local `env.json` file that git ignores, so a clean checkout still builds.
+
+1. **Get the keys.** Get `env.json` privately from the team, or make your own: copy `env.example.json` to `env.json` and fill in the values from the Firebase console (Project settings > General):
+
+   | Key in `env.json` | Where to find it in the console |
+   |---|---|
+   | `FIREBASE_PROJECT_ID` | Project ID |
+   | `FIREBASE_MESSAGING_SENDER_ID` | Project number |
+   | `FIREBASE_STORAGE_BUCKET` | Web app config: `storageBucket` |
+   | `FIREBASE_ANDROID_API_KEY` | Android app: `google-services.json` > `api_key` > `current_key` |
+   | `FIREBASE_ANDROID_APP_ID` | Android app: App ID |
+   | `FIREBASE_WEB_API_KEY` | Web app config: `apiKey` |
+   | `FIREBASE_WEB_APP_ID` | Web app config: `appId` |
+
+2. **Run with the keys:** `flutter run --dart-define-from-file=env.json`. Without them the app shows a "Firebase is not configured" screen instead of crashing.
+3. **Security rules.** `firestore.rules` holds the Firestore security rules. After changing the file, paste it into Firebase console > Firestore Database > Rules and press Publish. The Rules Playground on the same page can try a request before publishing.
+4. **The tests need no Firebase.** `flutter test` runs the app on the fake services in `test/fakes/`.
+
+`env.json` and the demo account's password are given to the instructor privately, never in GitHub.
 
 ## Phase 3 features
 
@@ -32,14 +54,14 @@ End-to-end flow: Create tab → fill in the recipe form → Publish → the new 
 
 ## How to test
 
-1. **Sign in (S1).** Tap Sign in with empty fields to see the errors under each field. Try `abc` / `123` to see the email and password rules; each error clears as soon as the field is fixed. Try the test account with a wrong password to see "Wrong email or password." Use the eye icon to show or hide the password. Then sign in with `test@sufrah.app` / `test1234`.
+1. **Sign in (S1).** Tap Sign in with empty fields to see the errors under each field. Try `abc` / `123` to see the email and password rules; each error clears as soon as the field is fixed. Try your account with a wrong password to see "Wrong email or password." Use the eye icon to show or hide the password. Then sign in. Close and reopen the app: you are still signed in.
 2. **Discover feed (S2).** The feed shows a loading spinner, then two recipes. Pull down to refresh. Tap a card to open it.
 3. **Recipe details (S4).** Chicken Kabsa is written for 4 servings. Press + once: 1.5 kg chicken becomes 1.9 kg and 3 cups rice becomes 3.8 cups. The − button stops at 1. The back arrow returns to the previous screen.
 4. **Search (S3).** Type part of a title (`luq`) or an ingredient (`rice`). Pick a category chip to filter; tap it again to clear it. Type `zzz` to see "No results".
 5. **Create recipe (S5), the end-to-end flow.** Tap Publish on the empty form to see the validation errors. Fill in a title, category, difficulty, prep time, servings, one ingredient and one step, then tap Publish. A "Recipe published" message appears and the new recipe is at the top of the feed. Open it and change its servings, then find it in Search.
 6. **Profile (S6).** Shows your initial, name and email. Sign out returns to S1, and Back does not return to the app.
 7. **Sign up.** On S1 tap "No account? Sign up", create an account, and check that Profile shows the new name. Signing up again with the same email shows an error.
-8. **Error state.** Set `simulateError = true` in `lib/services/recipe_service.dart` and restart the app. The feed and Search show "Could not load recipes. Check your connection." with a Try again button.
+8. **Offline.** Load the feed once, then turn on airplane mode and restart the app: you are still signed in and the feed shows the recipes saved on the device. The error state with its Try again button is covered by the automated tests (`simulateError` in `test/fakes/fake_recipe_service.dart`).
 
 ### Automated tests
 
@@ -48,7 +70,7 @@ flutter analyze
 flutter test
 ```
 
-`test/app_flow_test.dart` starts the real app (router, providers and in-memory services) and goes through F1 to F4 like a user, covering every step above: validation, the password eye icon, the redirect for signed-out users, the feed, empty and error states, servings scaling, search by title, ingredient and category, publishing a recipe, and sign out / sign up.
+The widget tests start the real app (router, providers and screens) on fake services and go through each feature like a user, one file per feature: `test/f1_account_test.dart` to `test/f4_create_test.dart`. `test/recipe_provider_test.dart` (loading, save and like, undo on failure, sign out) and `test/models_test.dart` (Firestore round trip, servings scaling) are unit tests.
 
 ## Project structure
 
@@ -56,13 +78,19 @@ flutter test
 lib/
   main.dart        App start: providers and the router
   models/          AppUser, Recipe, Ingredient, RecipeStep
-  services/        Temporary in-memory AuthService and RecipeService
+  services/        AuthService and RecipeService, with their Firebase versions
   providers/       AuthProvider and RecipeProvider (shared state)
   router/          go_router routes, bottom navigation shell, sign-in redirect
-  screens/         S1 to S6
+  screens/         Splash screen and S1 to S6
   widgets/         MainShell (bottom navigation) and RecipeCard
+  utils/           errorMessage(): one message for each kind of error
 test/
-  app_flow_test.dart
+  f1_account_test.dart ... f4_create_test.dart   one file per feature
+  recipe_provider_test.dart, models_test.dart    unit tests
+  fakes/           In-memory services used by the tests
+  helpers/         startApp() and shared test steps
+firestore.rules    Firestore security rules
+env.example.json   The keys env.json needs (env.json itself is not in git)
 ```
 
 ## Packages
@@ -78,18 +106,16 @@ test/
 
 ## Data source
 
-Phase 3 uses a temporary in-memory data layer in `lib/services/`:
+Firebase Authentication (email and password) and Cloud Firestore:
 
-- `AuthService`: sign in, sign up and sign out.
-- `RecipeService`: loads the recipe list (two sample recipes) and saves new recipes.
+- `users/{uid}`: name and creation date. The user's `saves` and `likes` subcollections hold the ids of the recipes they saved or liked.
+- `recipes/{recipeId}`: one document per recipe, with its ingredients, steps, `likeCount` and `saveCount`.
 
-Both services wait one second before answering, like a network call, so the loading states are visible. Screens never call the services directly. They go through the providers in `lib/providers/`. In Phase 4 the service method bodies will be replaced with Firebase Authentication and Cloud Firestore, without changing the screens or providers. No API keys or other secrets are stored in the repository.
+Screens never call the services directly. They go through the providers in `lib/providers/`, and the providers use `AuthService` and `RecipeService`, which `FirebaseAuthService` and `FirestoreRecipeService` implement. The tests use in-memory fakes instead. Firestore keeps a copy of the data on the device, so the feed still shows offline. No API keys or other secrets are stored in the repository.
 
 ## Known issues
 
-- Data is kept in memory only, so new accounts and recipes are lost when the app restarts.
-- Firebase is not connected yet (planned for Phase 4).
-- The Arabic interface (F6) and save/like (F5) are not done yet.
+- The Arabic interface (F6) and the save/like buttons (F5) are not done yet. The save/like data is ready in `RecipeProvider`.
 - Some screens are simpler than the Phase 2 design: S5 is a single-page form (no step bar, preview or photos), S3 searches titles and ingredients and filters by category but has no prep time or difficulty filters, S6 has no Published/Saved tabs or settings yet, and recipe cards show an icon instead of a photo.
 
 ## Team and contributions

@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Sufrah security rules (Phase 2 design, section 6.3).
+// To publish: Firebase console > Firestore Database > Rules, paste this file,
+// then press Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // A user's profile. Only that user writes it; any signed-in user reads it.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isUser(uid)
+        && request.resource.data.keys().hasOnly(['name', 'createdAt'])
+        && request.resource.data.name is string;
+
+      // The ids of the recipes this user saved or liked. Private to the user.
+      match /saves/{recipeId} {
+        allow read, write: if isUser(uid);
+      }
+      match /likes/{recipeId} {
+        allow read, write: if isUser(uid);
+      }
+    }
+
+    match /recipes/{recipeId} {
+
+      function changedOnly(field) {
+        return request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly([field]);
+      }
+
+      // The author may edit their recipe, but not its author or counts.
+      function authorEdit() {
+        return signedIn()
+          && resource.data.authorId == request.auth.uid
+          && !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(['authorId', 'likeCount', 'saveCount']);
+      }
+
+      // Any signed-in user may change likeCount or saveCount by exactly 1,
+      // and only in the same batch that adds or removes their own like or
+      // save document. So nobody can like the same recipe twice.
+      function countStep(field, marks) {
+        let mark = /databases/$(database)/documents/users/$(request.auth.uid)/$(marks)/$(recipeId);
+        let before = resource.data[field];
+        let after = request.resource.data[field];
+        return signedIn() && changedOnly(field) && (
+          (after == before + 1 && !exists(mark) && existsAfter(mark)) ||
+          (after == before - 1 && exists(mark) && !existsAfter(mark))
+        );
+      }
+
+      allow read: if signedIn();
+
+      // A new recipe belongs to the signed-in user and starts at 0 likes and saves.
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.likeCount == 0
+        && request.resource.data.saveCount == 0;
+
+      allow update: if authorEdit()
+        || countStep('likeCount', 'likes')
+        || countStep('saveCount', 'saves');
+    }
+  }
+}

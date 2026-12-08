@@ -26,10 +26,6 @@ class Ingredient {
   }
 
   Map<String, dynamic> toMap() {
-    return {
-      'quantity': quantity,
-      'unit': unit,
-      'name': name,
-    };
+    return {'quantity': quantity, 'unit': unit, 'name': name};
   }
 }

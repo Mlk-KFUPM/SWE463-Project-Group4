@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/recipe_provider.dart';
+import '../services/app_exception.dart';
+import '../utils/error_messages.dart';
 import '../widgets/recipe_card.dart';
 
 class DiscoverFeedScreen extends StatelessWidget {
@@ -46,9 +48,9 @@ class DiscoverFeedScreen extends StatelessWidget {
         );
 
       case LoadStatus.error:
-        final message = (provider.error ?? 'Something went wrong').replaceFirst(
-          'Exception: ',
-          '',
+        final message = errorMessage(
+          context,
+          provider.error ?? AppError.unknown,
         );
         return ListView(
           physics: const AlwaysScrollableScrollPhysics(),

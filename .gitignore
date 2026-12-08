@@ -46,3 +46,9 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase keys and config: shared privately, never committed
+env.json
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+firebase-debug.log

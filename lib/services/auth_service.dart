@@ -1,41 +1,20 @@
 import '../models/app_user.dart';
 
-/// TEMPORARY in-memory auth service for Phase 3.
-/// Phase 4 replaces the method bodies with Firebase Authentication;
-/// the method signatures stay the same so the providers do not change.
-class AuthService {
-  // email -> password, and email -> user. Starts with one test account.
-  final Map<String, String> _passwords = {'test@sufrah.app': 'test1234'};
-  final Map<String, AppUser> _users = {
-    'test@sufrah.app': AppUser(
-      id: 'u1',
-      name: 'Test User',
-      createdAt: DateTime(2026, 11, 1),
-    ),
-  };
+/// Sign-in operations used by AuthProvider.
+/// FirebaseAuthService is the real one; the tests use FakeAuthService.
+/// Every failure is thrown as an AppException.
+abstract class AuthService {
+  /// The signed-in user, or null when signed out. It starts with the saved
+  /// session, so the user stays signed in after restarting the app.
+  Stream<AppUser?> authStateChanges();
 
-  Future<AppUser> signIn(String email, String password) async {
-    await Future.delayed(const Duration(seconds: 1));
-    if (_passwords[email] != password) {
-      throw Exception('Wrong email or password.');
-    }
-    return _users[email]!;
-  }
+  /// The signed-in user's email. It is not stored in Firestore (see AppUser).
+  String? get currentEmail;
 
-  Future<AppUser> signUp(String name, String email, String password) async {
-    await Future.delayed(const Duration(seconds: 1));
-    if (_passwords.containsKey(email)) {
-      throw Exception('An account with this email already exists.');
-    }
-    final user = AppUser(
-      id: 'u${_users.length + 1}',
-      name: name,
-      createdAt: DateTime.now(),
-    );
-    _passwords[email] = password;
-    _users[email] = user;
-    return user;
-  }
+  Future<AppUser> signIn(String email, String password);
 
-  Future<void> signOut() async {}
+  /// Creates the account and its users/{uid} document.
+  Future<AppUser> signUp(String name, String email, String password);
+
+  Future<void> signOut();
 }
