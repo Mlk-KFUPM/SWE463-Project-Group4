@@ -1,0 +1,17 @@
+rules_version = '2';
+
+// Sufrah photo rules (Phase 2 design, section 6.3).
+// To publish: Firebase console > Storage > Rules, paste this file, then
+// press Publish.
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Recipe photos: recipes/{recipeId}/cover.jpg and step0.jpg, step1.jpg...
+    match /recipes/{recipeId}/{fileName} {
+      allow read: if request.auth != null;
+      // Only images under 5 MB, from a signed-in user.
+      allow write: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

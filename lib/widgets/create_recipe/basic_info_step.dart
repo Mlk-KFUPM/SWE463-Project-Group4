@@ -1,11 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/recipe.dart';
+import 'photo_box.dart';
 import 'validators.dart';
 
-/// S5 step 1: title, category, prep time, servings and difficulty.
+/// S5 step 1: cover photo, title, category, prep time, servings and
+/// difficulty.
 /// The values live in CreateRecipeScreen, so Back and Next keep them.
 class BasicInfoStep extends StatelessWidget {
   const BasicInfoStep({
@@ -17,6 +21,9 @@ class BasicInfoStep extends StatelessWidget {
     required this.difficulty,
     required this.onCategoryChanged,
     required this.onDifficultyChanged,
+    required this.cover,
+    required this.onPickCover,
+    required this.onRemoveCover,
   });
 
   final TextEditingController title;
@@ -26,6 +33,9 @@ class BasicInfoStep extends StatelessWidget {
   final Difficulty? difficulty;
   final ValueChanged<RecipeCategory?> onCategoryChanged;
   final ValueChanged<Difficulty> onDifficultyChanged;
+  final Uint8List? cover;
+  final VoidCallback onPickCover;
+  final VoidCallback onRemoveCover;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +44,14 @@ class BasicInfoStep extends StatelessWidget {
     return ListView(
       padding: const EdgeInsetsDirectional.all(16),
       children: [
+        PhotoBox(
+          photo: cover,
+          label: l10n.createAddCover,
+          height: 160,
+          onPick: onPickCover,
+          onRemove: onRemoveCover,
+        ),
+        const SizedBox(height: 16),
         TextFormField(
           controller: title,
           decoration: InputDecoration(labelText: l10n.createRecipeTitle),

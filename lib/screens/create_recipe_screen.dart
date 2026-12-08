@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/app_localizations.dart';
@@ -36,7 +39,9 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   RecipeCategory? _category;
   Difficulty? _difficulty;
   List<IngredientFields> _ingredients = [IngredientFields()];
-  List<TextEditingController> _steps = [TextEditingController()];
+  List<StepFields> _steps = [StepFields()];
+  Uint8List? _cover;
+  final _picker = ImagePicker();
 
   int _page = 0;
   bool _publishing = false;
@@ -75,6 +80,34 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
 
   void _showMessage(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// Opens the gallery. Returns the photo, made smaller so the upload is
+  /// quick, or null if the user cancelled or the photos could not be opened.
+  Future<Uint8List?> _pickPhoto() async {
+    final failed = AppLocalizations.of(context).createPhotoFailed;
+    try {
+      final file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 70,
+        maxWidth: 1280,
+      );
+      return await file?.readAsBytes();
+    } catch (_) {
+      // For example, the user did not allow access to their photos.
+      if (mounted) _showMessage(failed);
+      return null;
+    }
+  }
+
+  Future<void> _pickCover() async {
+    final photo = await _pickPhoto();
+    if (photo != null) setState(() => _cover = photo);
+  }
+
+  Future<void> _pickStepPhoto(StepFields step) async {
+    final photo = await _pickPhoto();
+    if (photo != null) setState(() => step.photo = photo);
   }
 
   void _next() {
@@ -124,7 +157,7 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
             name: i.name.text.trim(),
           ),
       ],
-      steps: [for (final s in _steps) RecipeStep(text: s.text.trim())],
+      steps: [for (final s in _steps) RecipeStep(text: s.text.text.trim())],
       createdAt: DateTime.now(),
     );
   }
@@ -136,9 +169,16 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
     final recipe = _draft();
     setState(() => _publishing = true);
     try {
-      await recipes.addRecipe(recipe);
+      final published = await recipes.publishRecipe(
+        recipe,
+        cover: _cover,
+        stepPhotos: {
+          for (var i = 0; i < _steps.length; i++)
+            if (_steps[i].photo != null) i: _steps[i].photo!,
+        },
+      );
       if (!mounted) return;
-      setState(() => _published = recipe);
+      setState(() => _published = published);
     } catch (e) {
       // Everything typed stays, so the user can try again.
       if (!mounted) return;
@@ -158,8 +198,9 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       _servings.clear();
       _category = null;
       _difficulty = null;
+      _cover = null;
       _ingredients = [IngredientFields()];
-      _steps = [TextEditingController()];
+      _steps = [StepFields()];
       _page = 0;
       _recipeId = null;
       _published = null;
@@ -176,6 +217,9 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
         difficulty: _difficulty,
         onCategoryChanged: (value) => setState(() => _category = value),
         onDifficultyChanged: (value) => setState(() => _difficulty = value),
+        cover: _cover,
+        onPickCover: _pickCover,
+        onRemoveCover: () => setState(() => _cover = null),
       ),
       1 => IngredientsStep(
         ingredients: _ingredients,
@@ -187,11 +231,13 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
       ),
       _ => StepsStep(
         steps: _steps,
-        onAdd: () => setState(() => _steps.add(TextEditingController())),
+        onAdd: () => setState(() => _steps.add(StepFields())),
         onRemove: (step) {
           setState(() => _steps.remove(step));
           _disposeLater(step.dispose);
         },
+        onPickPhoto: _pickStepPhoto,
+        onRemovePhoto: (step) => setState(() => step.photo = null),
       ),
     };
   }
@@ -243,7 +289,11 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
             ),
           Expanded(
             child: onPreview
-                ? RecipePreview(recipe: _draft())
+                ? RecipePreview(
+                    recipe: _draft(),
+                    cover: _cover,
+                    stepPhotos: [for (final s in _steps) s.photo],
+                  )
                 : Form(
                     key: _formKeys[_page],
                     autovalidateMode: _autovalidate,
