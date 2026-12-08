@@ -33,6 +33,16 @@ void main() {
     await tester.pump();
     expect(find.text('Email is required'), findsNothing);
     expect(find.text('Enter a valid email'), findsOneWidget);
+    // An @ and a dot are not enough on their own.
+    for (final bad in ['sara.mail@com', 'sara@mail', 'sara@@mail.com']) {
+      await tester.enterText(field('Email'), bad);
+      await tester.pump();
+      expect(find.text('Enter a valid email'), findsOneWidget, reason: bad);
+    }
+    await tester.enterText(field('Email'), 'sara@mail.com');
+    await tester.pump();
+    expect(find.text('Enter a valid email'), findsNothing);
+    await tester.enterText(field('Email'), 'not-an-email');
     await tester.enterText(field('Password'), '123');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();

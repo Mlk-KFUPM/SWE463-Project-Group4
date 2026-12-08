@@ -81,14 +81,24 @@ flutter analyze
 flutter test
 ```
 
-The widget tests start the real app (router, providers and screens) on fake services and go through each feature like a user, one file per feature: `test/f1_account_test.dart` to `test/f4_create_test.dart`. `test/recipe_provider_test.dart` (loading, save and like, undo on failure, sign out) and `test/models_test.dart` (Firestore round trip, servings scaling) are unit tests. `test/f2_feed_search_test.dart` now also covers the difficulty and prep time chips, like and save on a card, a like that fails and is undone with a message, and a small phone with large text in Arabic.
+The widget tests start the real app (router, providers and screens) on fake services and go through each feature like a user, one file per feature: `test/f1_account_test.dart` to `test/f4_create_test.dart`. `test/email_test.dart` (the email check), `test/content_direction_test.dart` (text direction), `test/recipe_provider_test.dart` (loading, save and like, undo on failure, sign out) and `test/models_test.dart` (Firestore round trip, servings scaling) are unit tests. `test/f2_feed_search_test.dart` now also covers the difficulty and prep time chips, like and save on a card, a like that fails and is undone with a message, and a small phone with large text in Arabic.
 
 ## Screenshots
 
+Taken from the release APK on an Android emulator (Pixel 6), signed in to the demo account.
+
 | | English | Arabic |
 |---|---------|--------|
-| Discover (S2) | ![Discover feed in English](screenshots/s2_discover_en.jpg) | ![Discover feed in Arabic](screenshots/s2_discover_ar.jpg) |
-| Search (S3) | ![Search in English](screenshots/s3_search_en.jpg) | ![Search in Arabic](screenshots/s3_search_ar.jpg) |
+| Sign up with wrong input (S1) | ![Sign up errors in English](screenshots/s1_sign_up_bad_input_en.jpg) | ![Sign up errors in Arabic](screenshots/s1_sign_up_bad_input_ar.jpg) |
+| Discover (S2) | ![Discover feed in English](screenshots/s2_feed_en.jpg) | ![Discover feed in Arabic](screenshots/s2_feed_ar.jpg) |
+| Search with the Dessert filter (S3) | ![Search filtered by Dessert in English](screenshots/s3_search_filtered_en.jpg) | ![Search filtered by Dessert in Arabic](screenshots/s3_search_filtered_ar.jpg) |
+| Recipe details, servings changed (S4) | ![Recipe details with servings changed in English](screenshots/s4_details_scaled_en.jpg) | ![Recipe details with servings changed in Arabic](screenshots/s4_details_scaled_ar.jpg) |
+| Create recipe errors (S5) | ![Create recipe step 1 with errors in English](screenshots/s5_create_validation_en.jpg) | ![Create recipe step 1 with errors in Arabic](screenshots/s5_create_validation_ar.jpg) |
+| Profile, Saved tab (S6) | ![Profile Saved tab in English](screenshots/s6_profile_saved_en.jpg) | ![Profile Saved tab in Arabic](screenshots/s6_profile_saved_ar.jpg) |
+
+## Changes after the Phase 3 feedback
+
+The Phase 3 feedback said: "Email validation needs strengthening." The S1 email check used to accept any text with an `@` and a dot. It now needs a full address (`name@domain.tld`): letters, digits and `. _ % + -` before the `@`, a domain with a dot, a top-level domain of at least two letters, and no dot at the start or end of the name or twice in a row (`lib/utils/email.dart`). `test/email_test.dart` checks valid and broken addresses, and `test/f1_account_test.dart` checks that S1 shows the error for addresses such as `sara.mail@com` and `sara@mail`.
 
 ## Differences from the Phase 2 design
 
@@ -157,7 +167,7 @@ State management uses `provider`. `AuthProvider` holds the signed-in user, `Reci
 
 | Member | Work | Branch and pull request |
 |--------|--------------|-------------------------|
-| Abdulmalik Alsafadi (team lead) | Services and providers, F4 create recipe form (S5), README. Phase 4: S5 three-step form with preview, photo links and success view; the Arabic texts and a test fix on S4 (commit `ee4ec51` in #11); removing unused packages; English text order in the Arabic app and form errors after a language change; merging the pull requests; final README, release APK and tag | `foundation` (#2), `abdulmalik/create-recipe` (#4), `abdulmalik/create-recipe-final` (#10), `abdulmalik/final-cleanup` (#13), `abdulmalik/readme-final` (#14), `abdulmalik/text-direction-fixes` (#15) |
+| Abdulmalik Alsafadi (team lead) | Services and providers, F4 create recipe form (S5), README. Phase 4: S5 three-step form with preview, photo links and success view; the Arabic texts and a test fix on S4 (commit `ee4ec51` in #11); removing unused packages; English text order in the Arabic app and form errors after a language change; stronger email check after the Phase 3 feedback; merging the pull requests; final README, release APK and tag | `foundation` (#2), `abdulmalik/create-recipe` (#4), `abdulmalik/create-recipe-final` (#10), `abdulmalik/final-cleanup` (#13), `abdulmalik/readme-final` (#14), `abdulmalik/text-direction-fixes` (#15), `abdulmalik/email-validation` (#17) |
 | Faris Alshahrany | F2 Discover feed (S2), search (S3), RecipeCard widget. Phase 4: like and save on recipe cards (S2, S3), cover photo on cards, difficulty and prep time filters in Search, Arabic texts for S2 and S3, tests in `test/f2_feed_search_test.dart` | `faris/feed-search` (#5), `faris/cards-save-like` (#12) |
 | Abdullah Baleid | F3 recipe details with servings stepper (S4), merging and testing the branches, end-to-end tests, fixes after the merge. Phase 4: Firebase setup (Authentication, Firestore, security rules, save and like data, test fakes); S4 cover and step photos, save and like buttons, author link | `baleid/recipe-details` (#3), commits on `main`, `baleid/firebase-setup` (#7), `baleid/details-save-like` (#11) |
 | Abdullah Binsheheween | F1 sign in / sign up (S1), profile (S6), sign-in redirect. Phase 4: Arabic and English setup with the saved language; S6 Published and Saved tabs, settings sheet and another user's profile | `binsheheween/auth` (#6), `binsheheween/l10n-setup` (#8), `binsheheween/profile-settings` (#9) |
