@@ -36,6 +36,17 @@
   "searchTitle": "بحث",
 
   "detailsTitle": "تفاصيل الوصفة",
+  "detailsNotFound": "الوصفة غير موجودة",
+  "detailsSave": "حفظ",
+  "detailsUnsave": "إزالة من المحفوظات",
+  "detailsLike": "إعجاب",
+  "detailsUnlike": "إلغاء الإعجاب",
+  "detailsMinutes": "{minutes} دقيقة",
+  "detailsServings": "الحصص",
+  "detailsFewerServings": "حصص أقل",
+  "detailsMoreServings": "حصص أكثر",
+  "detailsIngredients": "المكونات",
+  "detailsSteps": "الخطوات",
 
   "createTitle": "وصفة جديدة",
   "createStepBasic": "المعلومات الأساسية",

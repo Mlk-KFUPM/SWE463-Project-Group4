@@ -36,6 +36,22 @@
   "searchTitle": "Search",
 
   "detailsTitle": "Recipe details",
+  "detailsNotFound": "Recipe not found",
+  "detailsSave": "Save",
+  "detailsUnsave": "Remove from saved",
+  "detailsLike": "Like",
+  "detailsUnlike": "Unlike",
+  "detailsMinutes": "{minutes} min",
+  "@detailsMinutes": {
+    "placeholders": {
+      "minutes": {"type": "int"}
+    }
+  },
+  "detailsServings": "Servings",
+  "detailsFewerServings": "Fewer servings",
+  "detailsMoreServings": "More servings",
+  "detailsIngredients": "Ingredients",
+  "detailsSteps": "Steps",
 
   "createTitle": "Create recipe",
   "createStepBasic": "Basic information",

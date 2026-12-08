@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
+import '../l10n/labels.dart';
 import '../providers/recipe_provider.dart';
 import '../services/app_exception.dart';
 import '../utils/error_messages.dart';
-import '../widgets/recipe_card.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
   const RecipeDetailsScreen({super.key, required this.recipeId});
@@ -45,20 +46,21 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final provider = context.watch<RecipeProvider>();
     final recipe = provider.findById(widget.recipeId);
 
     if (provider.status == LoadStatus.loading) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Recipe details')),
+        appBar: AppBar(title: Text(l10n.detailsTitle)),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
 
     if (recipe == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('Recipe details')),
-        body: const Center(child: Text('Recipe not found')),
+        appBar: AppBar(title: Text(l10n.detailsTitle)),
+        body: Center(child: Text(l10n.detailsNotFound)),
       );
     }
 
@@ -72,15 +74,15 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Recipe details'),
+        title: Text(l10n.detailsTitle),
         actions: [
           IconButton(
-            tooltip: saved ? 'Remove from saved' : 'Save',
+            tooltip: saved ? l10n.detailsUnsave : l10n.detailsSave,
             icon: Icon(saved ? Icons.bookmark : Icons.bookmark_border),
             onPressed: () => _toggle(() => provider.toggleSave(recipe)),
           ),
           IconButton(
-            tooltip: liked ? 'Unlike' : 'Like',
+            tooltip: liked ? l10n.detailsUnlike : l10n.detailsLike,
             icon: liked
                 ? const Icon(Icons.favorite, color: Colors.red)
                 : const Icon(Icons.favorite_border),
@@ -141,9 +143,11 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    Chip(label: Text(categoryLabel(recipe.category))),
-                    Chip(label: Text('${recipe.prepTimeMinutes} min')),
-                    Chip(label: Text(difficultyLabel(recipe.difficulty))),
+                    Chip(label: Text(recipe.category.label(context))),
+                    Chip(
+                      label: Text(l10n.detailsMinutes(recipe.prepTimeMinutes)),
+                    ),
+                    Chip(label: Text(recipe.difficulty.label(context))),
                   ],
                 ),
                 const SizedBox(height: 16),
@@ -159,12 +163,12 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                     children: [
                       Expanded(
                         child: Text(
-                          'Servings',
+                          l10n.detailsServings,
                           style: theme.textTheme.titleMedium,
                         ),
                       ),
                       IconButton.outlined(
-                        tooltip: 'Fewer servings',
+                        tooltip: l10n.detailsFewerServings,
                         icon: const Icon(Icons.remove),
                         // Disabled at 1 so servings never go below the minimum.
                         onPressed: servings > 1
@@ -181,7 +185,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                         ),
                       ),
                       IconButton.outlined(
-                        tooltip: 'More servings',
+                        tooltip: l10n.detailsMoreServings,
                         icon: const Icon(Icons.add),
                         onPressed: () =>
                             setState(() => _selectedServings = servings + 1),
@@ -191,7 +195,10 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                 ),
                 const SizedBox(height: 16),
 
-                Text('Ingredients', style: theme.textTheme.titleMedium),
+                Text(
+                  l10n.detailsIngredients,
+                  style: theme.textTheme.titleMedium,
+                ),
                 const SizedBox(height: 8),
                 for (final ingredient in recipe.ingredients)
                   Padding(
@@ -203,7 +210,7 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                   ),
                 const Divider(height: 32),
 
-                Text('Steps', style: theme.textTheme.titleMedium),
+                Text(l10n.detailsSteps, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 8),
                 for (var i = 0; i < recipe.steps.length; i++)
                   Padding(
