@@ -7,6 +7,7 @@ import '../l10n/app_localizations.dart';
 import '../l10n/labels.dart';
 import '../providers/recipe_provider.dart';
 import '../services/app_exception.dart';
+import '../utils/content_direction.dart';
 import '../utils/error_messages.dart';
 
 class RecipeDetailsScreen extends StatefulWidget {
@@ -101,7 +102,11 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(recipe.title, style: theme.textTheme.headlineSmall),
+                Text(
+                  recipe.title,
+                  style: theme.textTheme.headlineSmall,
+                  textDirection: contentDirection(recipe.title),
+                ),
                 const SizedBox(height: 12),
 
                 // The author (tap to open their profile) and the like count.
@@ -206,6 +211,9 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                     child: Text(
                       '• ${_formatQuantity(ingredient.scaledQuantity(recipe.servings, servings))} '
                       '${ingredient.unit} ${ingredient.name}',
+                      textDirection: contentDirection(
+                        '${ingredient.unit} ${ingredient.name}',
+                      ),
                     ),
                   ),
                 const Divider(height: 32),
@@ -224,7 +232,12 @@ class _RecipeDetailsScreenState extends State<RecipeDetailsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(recipe.steps[i].text),
+                              Text(
+                                recipe.steps[i].text,
+                                textDirection: contentDirection(
+                                  recipe.steps[i].text,
+                                ),
+                              ),
                               if (recipe.steps[i].photoUrl != null)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8),

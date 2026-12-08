@@ -51,6 +51,26 @@ class _CreateRecipeScreenState extends State<CreateRecipeScreen> {
   // as it changes, so an error goes away once the field is fixed.
   AutovalidateMode _autovalidate = AutovalidateMode.disabled;
 
+  Locale? _locale;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // An error on screen keeps the language it was made in. When the language
+    // changes, check the step again so the errors show in the new language.
+    final locale = Localizations.localeOf(context);
+    if (_locale != null &&
+        locale != _locale &&
+        _autovalidate != AutovalidateMode.disabled) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _page < _previewPage) {
+          _formKeys[_page].currentState?.validate();
+        }
+      });
+    }
+    _locale = locale;
+  }
+
   @override
   void dispose() {
     _title.dispose();

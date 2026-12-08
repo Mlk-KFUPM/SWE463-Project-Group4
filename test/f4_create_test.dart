@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:sufrah/models/recipe.dart';
+import 'package:sufrah/providers/locale_provider.dart';
 import 'package:sufrah/widgets/recipe_card.dart';
 
 import 'helpers/test_app.dart';
@@ -230,5 +231,20 @@ void main() {
     await tester.tap(tab('Discover'));
     await tester.pumpAndSettle();
     expect(find.byType(RecipeCard), findsNWidgets(3));
+  });
+
+  testWidgets('F4 errors on screen change language with the app', (
+    tester,
+  ) async {
+    await openCreate(tester);
+    await press(tester, 'Next');
+    expect(find.text('Title must be at least 3 characters'), findsOneWidget);
+
+    readProvider<LocaleProvider>(tester).setLocale(const Locale('ar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Title must be at least 3 characters'), findsNothing);
+    expect(find.text('يجب أن يتكون الاسم من 3 أحرف على الأقل'), findsOneWidget);
+    expect(find.text('اختر التصنيف'), findsOneWidget);
+    expect(find.text('أدخل عددًا صحيحًا'), findsNWidgets(2));
   });
 }

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:sufrah/providers/locale_provider.dart';
 import 'package:sufrah/providers/recipe_provider.dart';
 import 'package:sufrah/widgets/recipe_card.dart';
 
@@ -152,6 +153,21 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('S4 in Arabic keeps English recipe text in reading order', (
+    tester,
+  ) async {
+    await startApp(tester, savedSession: 'test@sufrah.app');
+    readProvider<LocaleProvider>(tester).setLocale(const Locale('ar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Chicken Kabsa'));
+    await tester.pumpAndSettle();
+
+    final ingredient = tester.widget<Text>(find.text('• 1.5 kg Chicken'));
+    expect(ingredient.textDirection, TextDirection.ltr);
+    final title = tester.widget<Text>(find.text('Chicken Kabsa'));
+    expect(title.textDirection, TextDirection.ltr);
   });
 }
 

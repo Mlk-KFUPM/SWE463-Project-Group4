@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/app_localizations.dart';
 import '../../l10n/labels.dart';
 import '../../models/recipe.dart';
+import '../../utils/content_direction.dart';
 
 /// S5 preview: a read-only view of the recipe before it is published.
 class RecipePreview extends StatelessWidget {
@@ -47,7 +48,11 @@ class RecipePreview extends StatelessWidget {
       children: [
         if (recipe.coverImageUrl != null)
           _photo(context, recipe.coverImageUrl!),
-        Text(recipe.title, style: theme.textTheme.headlineSmall),
+        Text(
+          recipe.title,
+          style: theme.textTheme.headlineSmall,
+          textDirection: contentDirection(recipe.title),
+        ),
         const SizedBox(height: 4),
         Text(
           l10n.createSummary(
@@ -65,6 +70,9 @@ class RecipePreview extends StatelessWidget {
             child: Text(
               '${_quantity(ingredient.quantity)} ${ingredient.unit}  '
               '${ingredient.name}',
+              textDirection: contentDirection(
+                '${ingredient.unit} ${ingredient.name}',
+              ),
             ),
           ),
         const Divider(height: 32),
@@ -81,7 +89,10 @@ class RecipePreview extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(recipe.steps[i].text),
+                      Text(
+                        recipe.steps[i].text,
+                        textDirection: contentDirection(recipe.steps[i].text),
+                      ),
                       if (recipe.steps[i].photoUrl != null)
                         _photo(context, recipe.steps[i].photoUrl!),
                     ],
